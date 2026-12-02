@@ -6,13 +6,7 @@ import (
 	"time"
 )
 
-func waitForStatus(
-	t *testing.T,
-	manager *TaskManager,
-	id int,
-	expected TaskStatus,
-	timeout time.Duration,
-) Task {
+func waitForStatus( t *testing.T, manager *TaskManager, id int, expected TaskStatus, timeout time.Duration ) Task {
 	t.Helper()
 	deadline := time.Now().Add(timeout)
 
