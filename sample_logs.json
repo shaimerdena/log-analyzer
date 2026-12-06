@@ -1,0 +1,9 @@
+{
+  "input": [
+    "{\"MESSAGE\":\"Started OpenSSH server\",\"PRIORITY\":\"6\",\"_SYSTEMD_UNIT\":\"ssh.service\",\"SYSLOG_IDENTIFIER\":\"sshd\"}",
+    "{\"MESSAGE\":\"Failed to authenticate user\",\"PRIORITY\":\"3\",\"_SYSTEMD_UNIT\":\"sshd.service\",\"SYSLOG_IDENTIFIER\":\"sshd\"}",
+    "{\"MESSAGE\":\"Disk usage is above 80 percent\",\"PRIORITY\":\"4\",\"_SYSTEMD_UNIT\":\"systemd-journald.service\",\"SYSLOG_IDENTIFIER\":\"systemd-journald\"}",
+    "{\"MESSAGE\":\"Network interface is up\",\"PRIORITY\":\"6\",\"_SYSTEMD_UNIT\":\"NetworkManager.service\",\"SYSLOG_IDENTIFIER\":\"NetworkManager\"}",
+    "{\"MESSAGE\":\"Connection timed out\",\"PRIORITY\":\"3\",\"_SYSTEMD_UNIT\":\"my-app.service\",\"SYSLOG_IDENTIFIER\":\"my-app\"}"
+  ]
+}

@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-func waitForStatus( t *testing.T, manager *TaskManager, id int, expected TaskStatus, timeout time.Duration ) Task {
+func waitForStatus(t *testing.T, manager *TaskManager, id int, expected TaskStatus, timeout time.Duration) Task {
 	t.Helper()
 	deadline := time.Now().Add(timeout)
 
@@ -62,7 +62,7 @@ func TestSubmitTaskAsync(t *testing.T) {
 	)
 
 	if task.Result.TotalEntries != 3 {
-		t.Errorf("expected 3 total entries, got %d", task.Result.ErrorCount)
+		t.Errorf("expected 3 total entries, got %d", task.Result.TotalEntries)
 	}
 	if task.Result.ErrorCount != 1 {
 		t.Errorf("expected 1 error, got %d", task.Result.ErrorCount)

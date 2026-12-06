@@ -12,12 +12,13 @@ const (
 	Processing TaskStatus = "Processing"
 	Completed  TaskStatus = "Completed"
 	Failed     TaskStatus = "Failed"
+	Canceled   TaskStatus = "Canceled"
 )
 
 type Task struct {
-	ID     int
-	Input  []string
-	Status TaskStatus
-	Result analyzer.AnalysisResult
-	Err    string
+	ID     int                     `json:"id"`
+	Input  []string                `json:"input"`
+	Status TaskStatus              `json:"status"`
+	Result analyzer.AnalysisResult `json:"result"`
+	Err    string                  `json:"error,omitempty"`
 }

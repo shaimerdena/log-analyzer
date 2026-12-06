@@ -6,6 +6,7 @@ import (
 
 func TestProcessTask(t *testing.T) {
 	manager := NewTaskManager()
+	defer manager.Shutdown()
 
 	input := []string{
 		`{
@@ -47,6 +48,7 @@ func TestProcessTask(t *testing.T) {
 
 func TestProcessTaskTwice(t *testing.T) {
 	manager := NewTaskManager()
+	defer manager.Shutdown()
 
 	input := []string{
 		`{
@@ -75,6 +77,7 @@ func TestProcessTaskTwice(t *testing.T) {
 
 func TestProcessTaskNotFound(t *testing.T) {
 	manager := NewTaskManager()
+	defer manager.Shutdown()
 
 	err := manager.ProcessTask(99)
 	if err == nil {
@@ -84,6 +87,7 @@ func TestProcessTaskNotFound(t *testing.T) {
 
 func TestIndependentTasks(t *testing.T) {
 	manager := NewTaskManager()
+	defer manager.Shutdown()
 
 	input1 := []string{
 		`{

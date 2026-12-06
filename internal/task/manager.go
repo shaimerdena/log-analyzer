@@ -1,9 +1,11 @@
 package task
 
 import (
+	"context"
 	"fmt"
 	"log-analyzer/internal/analyzer"
 	"sync"
+	"time"
 )
 
 const (
@@ -18,12 +20,14 @@ type TaskManager struct {
 	mu      sync.RWMutex
 	stopped bool
 	workers sync.WaitGroup
+	cancels map[int]context.CancelFunc
 }
 
 func NewTaskManager() *TaskManager {
 	manager := &TaskManager{
-		tasks: make(map[int]Task),
-		queue: make(chan int, QueueSize),
+		tasks:   make(map[int]Task),
+		queue:   make(chan int, QueueSize),
+		cancels: make(map[int]context.CancelFunc),
 	}
 	manager.startWorkers(WorkerCount)
 	return manager
@@ -127,15 +131,28 @@ func (t *TaskManager) processTask(
 
 	input := append([]string(nil), task.Input...)
 
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	t.cancels[id] = cancel
+
 	t.mu.Unlock()
+	defer cancel()
 
 	var a analyzer.Analyzer
-	result, err := a.Analyze(input)
+	result, err := a.AnalyzeContext(ctx, input)
 
 	t.mu.Lock()
 	defer t.mu.Unlock()
 
+	delete(t.cancels, id)
+
 	task = t.tasks[id]
+
+	if ctx.Err() != nil {
+		task.Status = Canceled
+		task.Err = ctx.Err().Error()
+		t.tasks[id] = task
+		return ctx.Err()
+	}
 
 	if err != nil {
 		task.Status = errorStatus
@@ -148,6 +165,18 @@ func (t *TaskManager) processTask(
 	task.Status = Completed
 	task.Err = ""
 	t.tasks[id] = task
+	return nil
+}
+
+func (t *TaskManager) CancelTask(id int) error {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+
+	cancel, ok := t.cancels[id]
+	if !ok {
+		return fmt.Errorf("task %d is not processing", id)
+	}
+	cancel()
 	return nil
 }
 

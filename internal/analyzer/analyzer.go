@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"strconv"
@@ -77,12 +78,19 @@ func ParseLogEntry(data []byte) (LogEntry, error) {
 }
 
 func (a *Analyzer) Analyze(input []string) (AnalysisResult, error) {
+	return a.AnalyzeContext(context.Background(), input)
+}
+
+func (a *Analyzer) AnalyzeContext(ctx context.Context, input []string) (AnalysisResult, error) {
 	var ar AnalysisResult
 	if len(input) == 0 {
 		return AnalysisResult{}, fmt.Errorf("input is empty")
 	}
 	ar.ErrorsByUnit = make(map[string]int)
 	for _, v := range input {
+		if err := ctx.Err(); err != nil {
+			return AnalysisResult{}, err
+		}
 		log, err := ParseLogEntry([]byte(v))
 		if err != nil {
 			return AnalysisResult{}, fmt.Errorf("parse log entry: %w", err)
