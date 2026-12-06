@@ -82,3 +82,86 @@ The TaskManager supports graceful shutdown:
 ### Scope
 
 Checkpoint 2 focuses on concurrent task processing, in-memory task management, synchronization, queue management, and worker lifecycle. The project remains self-contained and does not require a database, external APIs, HTTP endpoints, or additional infrastructure.
+
+---
+
+## Checkpoint 3 — HTTP API and Application Lifecycle
+
+Checkpoint 3 extends the project by introducing an HTTP API for asynchronous task submission and result retrieval. It also adds context-based cancellation, task processing timeouts, and application-level graceful shutdown.
+
+### Core Features
+
+- **HTTP API:** Provide endpoints for submitting analysis tasks and retrieving task information.
+- **Asynchronous Processing:** Accept task submissions without waiting for analysis to finish.
+- **Task Retrieval:** Allow clients to check task status and access analysis results using task IDs.
+- **Request Validation:** Validate request bodies and reject malformed or invalid input.
+- **Error Handling:** Return appropriate HTTP responses for invalid requests, missing tasks, and rejected submissions.
+- **Task Cancellation:** Allow processing tasks to be canceled using context cancellation.
+- **Processing Timeout:** Apply a timeout to task processing to prevent tasks from running indefinitely.
+- **Graceful Application Shutdown:** Stop accepting new requests and allow accepted tasks to finish before terminating workers.
+- **HTTP Testing:** Verify API behavior, task processing, error responses, and application lifecycle using automated tests.
+
+### Task Lifecycle
+
+Tasks follow an extended lifecycle that includes asynchronous submission, processing, and cancellation:
+
+1. **Pending** — The task has been created and stored in memory. It has not yet been submitted for processing.
+2. **Queued** — The task has been successfully submitted to the task queue and is waiting for an available worker.
+3. **Processing** — A worker has picked up the task and started analyzing its log entries.
+4. **Completed** — Processing has finished successfully, and the analysis result is stored in the task.
+5. **Failed** — Processing has failed due to an error, and the error is recorded in the task.
+6. **Canceled** — Processing has been canceled or the task's processing timeout has expired.
+
+The HTTP API allows clients to submit tasks asynchronously and retrieve their current status and analysis results using task IDs.
+
+A task can only be canceled while it is being processed. Canceled or timed-out tasks are not marked as `Completed`.
+
+### HTTP API
+
+The API provides the following operations:
+
+- `POST /tasks` — Submit a new log analysis task for asynchronous processing.
+- `GET /tasks/{id}` — Retrieve the current status and result of a task.
+
+A successful task submission returns a task ID and its current status. Clients can use the task ID to retrieve the task later and check whether processing has completed.
+
+### Cancellation and Timeout Behavior
+
+Task processing uses Go's `context` package to support cancellation and deadlines.
+
+- Each task receives a processing context with a timeout of 10 seconds.
+- The analyzer checks the context during processing and stops when cancellation or timeout is detected.
+- Processing tasks can be canceled through the task manager.
+- Canceled or timed-out tasks are marked as `Canceled` and store the corresponding error.
+- A canceled task is not marked as `Completed`.
+
+The processing timeout begins when a worker starts processing the task, rather than when the task is submitted to the queue.
+
+### Graceful Shutdown
+
+The application supports graceful shutdown to manage the HTTP server and worker pool lifecycle.
+
+- Stop accepting new task submissions.
+- Begin shutting down the HTTP server.
+- Stop accepting new tasks in the task manager.
+- Allow already accepted tasks to finish processing.
+- Close the task queue and wait for workers to exit.
+- Handle repeated shutdown calls safely.
+
+Graceful shutdown allows accepted tasks to complete before the application exits, as long as the shutdown process is not interrupted by its termination deadline.
+
+### HTTP API and Worker Pool
+
+The HTTP API interacts with the `TaskManager`, which manages task storage, task submission, and worker lifecycle.
+
+- The HTTP handler validates incoming requests and creates tasks.
+- The task manager submits task IDs to the bounded queue.
+- Workers consume task IDs and process tasks concurrently.
+- Task status and analysis results are stored in memory.
+- Clients retrieve task information through the HTTP API without directly interacting with workers.
+
+### Scope
+
+Checkpoint 3 focuses on exposing the log analysis functionality through an HTTP API and managing the application lifecycle. It includes asynchronous task submission, task status and result retrieval, context-based cancellation, processing timeouts, and graceful shutdown of the HTTP server and worker pool.
+The project continues to use in-memory task storage and a bounded task queue. It does not require a database, persistent storage, external APIs, or additional infrastructure.
+The scope is limited to the supported log format and the existing task processing workflow. Tasks are not persisted across application restarts.
